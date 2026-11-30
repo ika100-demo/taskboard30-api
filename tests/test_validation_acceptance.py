@@ -82,9 +82,3 @@ def test_title_of_200_characters_stored_in_postgres(request: pytest.FixtureReque
         assert [task["title"] for task in client.get("/tasks").json()] == [title]
     finally:
         app.dependency_overrides.pop(get_task_store, None)
-
-
-def test_title_of_200_characters_accepted(client: TestClient):  # AC-002.5
-    response = client.post("/tasks", json={"title": "x" * 200})
-    assert response.status_code == 201
-    assert len(client.get("/tasks").json()) == 1
