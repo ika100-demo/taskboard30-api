@@ -10,12 +10,14 @@ tasks:
     covers: [AC-002.1, AC-002.2, AC-002.3, AC-002.6]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t2
     title: Answer 422 with the contract's rule ids and messages
     files: [src/taskboard30_api/tasks/validation.py, src/taskboard30_api/main.py, tests/test_validation_errors.py]
     covers: [AC-002.4, AC-002.5]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t3
     title: Serve /tasks from Postgres and answer 503 when storage is unavailable
     files: [src/taskboard30_api/tasks/dependencies.py, src/taskboard30_api/tasks/store.py, src/taskboard30_api/tasks/router.py, src/taskboard30_api/tasks/__init__.py, tests/conftest.py, docs/env-vars.md]
