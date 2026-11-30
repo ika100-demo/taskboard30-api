@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
@@ -14,6 +15,7 @@ from . import __version__
 from .logging_config import configure_logging
 from .metrics import MetricsMiddleware
 from .tasks.router import router as tasks_router
+from .tasks.validation import validation_error_handler
 from .tracing import configure_tracing, tracing_enabled
 
 configure_logging(level=os.environ.get("LOG_LEVEL", "INFO"))
@@ -23,6 +25,7 @@ if tracing_enabled():
 app = FastAPI(title="taskboard30-api", version=__version__)
 app.add_middleware(MetricsMiddleware)
 app.include_router(tasks_router)
+app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
 if tracing_enabled():
     FastAPIInstrumentor.instrument_app(app)
 
