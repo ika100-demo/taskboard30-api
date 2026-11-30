@@ -26,7 +26,7 @@ As a taskboard user, I want to list all tasks, so that I can see everything reco
 - **AC-001.4** Given no task was created since the service started, when a client sends `GET /tasks`, then the response is `200` with an empty JSON array `[]`.
 - **AC-001.5** Given the service is running, when a client sends `POST /tasks` with `title` missing, not a string, empty, only whitespace, or longer than 200 characters, then the response is `422` with an error that names the field `title`, and a following `GET /tasks` does not contain a new task.
 - **AC-001.6** Given the service is running, when a client sends `POST /tasks` with a `due_date` that is not a calendar date in `YYYY-MM-DD` form (for example `"24.12.2026"`, `"2026-02-30"` or `"2026-12-24T10:00:00"`), then the response is `422` with an error that names the field `due_date`, and no task is created.
-- **AC-001.7** Given tasks were created, when the service restarts, then `GET /tasks` returns `[]`.
+- ~~**AC-001.7**~~ superseded by AC-002.1 on 2026-11-30: Given tasks were created, when the service restarts, then `GET /tasks` returns `[]`.
 - **AC-001.8** Given 1000 tasks exist, when a client sends another valid `POST /tasks`, then the response is `507` with an error message saying the task limit of 1000 is reached, and `GET /tasks` still returns exactly 1000 tasks.
 
 ## Non-goals
@@ -63,3 +63,4 @@ As a taskboard user, I want to list all tasks, so that I can see everything reco
 - 2026-11-30 approved
 - 2026-11-30 building
 - 2026-11-30 done
+- 2026-11-30 AC-001.7 superseded by AC-002.1
