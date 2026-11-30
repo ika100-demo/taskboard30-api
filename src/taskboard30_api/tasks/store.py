@@ -44,10 +44,3 @@ class TaskStore:
     def list(self) -> list[Task]:
         with self._lock:
             return list(self._tasks)
-
-
-_store = TaskStore()
-
-
-def get_task_store() -> TaskStore:
-    return _store
