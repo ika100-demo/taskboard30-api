@@ -1,7 +1,7 @@
 ---
 spec_id: 002-persist-tasks-in-postgres
 title: Persist tasks in Postgres
-status: building
+status: done
 priority: P1
 shape: service-python
 parent: ika100-demo/taskboard30-gitops:001-persistent-tasks-and-web-task-board
@@ -176,3 +176,4 @@ The limit check and the insert run in one transaction under a lock shared by all
 - 2026-11-30 created from the system plan, with its criteria (spec 147)
 - 2026-11-30 approved
 - 2026-11-30 building
+- 2026-11-30 done
