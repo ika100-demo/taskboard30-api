@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 
 from taskboard30_api.main import app
@@ -89,6 +90,7 @@ def test_post_stores_task_listed_last_by_any_instance(database_url: str):  # AC-
     assert with_date.json()["due_date"] == "2026-12-24"
 
     _use(second)
+    assert TestClient(app).get("/tasks").json() == [with_date.json()]
     without_date = TestClient(app).post("/tasks", json={"title": "Buy milk"})
     assert without_date.status_code == 201
     assert without_date.json()["due_date"] is None
@@ -135,6 +137,21 @@ def test_unreachable_database_answers_within_five_seconds(database_url: str):  #
         assert response.status_code == 503
 
 
+def test_non_answering_database_answers_503_within_five_seconds(database_url: str):  # AC-002.3
+    _fresh_database(database_url)
+    _use(_new_store("postgresql://10.255.255.1/none"))
+    down = TestClient(app, raise_server_exceptions=False)
+    for call in (
+        lambda: down.post("/tasks", json={"title": "x"}),
+        lambda: down.get("/tasks"),
+    ):
+        started = time.monotonic()
+        response = call()
+        assert time.monotonic() - started < 5
+        assert response.status_code == 503
+        assert response.json() == {"detail": "Task storage is unavailable"}
+
+
 def test_limit_with_two_instances_racing_for_last_slot(database_url: str):  # AC-002.6
     first = _fresh_database(database_url)
     second = _new_store(database_url)
@@ -149,21 +166,24 @@ def test_limit_with_two_instances_racing_for_last_slot(database_url: str):  # AC
 
     from taskboard30_api.tasks import get_task_store
 
-    local = threading.local()
-    app.dependency_overrides[get_task_store] = lambda: local.store
+    stores = {"first": first, "second": second}
+
+    def pick_store(request: Request) -> Any:
+        return stores[request.headers["x-instance"]]
+
+    app.dependency_overrides[get_task_store] = pick_store
     barrier = threading.Barrier(2)
     results: list[Any] = []
 
-    def post(store: Any, title: str) -> None:
-        local.store = store
+    def post(instance: str, title: str) -> None:
         client = TestClient(app)
         barrier.wait()
-        response = client.post("/tasks", json={"title": title})
+        response = client.post("/tasks", json={"title": title}, headers={"X-Instance": instance})
         results.append((response.status_code, response.json()))
 
     threads = [
-        threading.Thread(target=post, args=(first, "one")),
-        threading.Thread(target=post, args=(second, "two")),
+        threading.Thread(target=post, args=("first", "one")),
+        threading.Thread(target=post, args=("second", "two")),
     ]
     for thread in threads:
         thread.start()
@@ -175,7 +195,6 @@ def test_limit_with_two_instances_racing_for_last_slot(database_url: str):  # AC
     rejected = next(body for status, body in results if status == 507)
     assert rejected == {"detail": "Task limit of 1000 reached"}
 
-    local.store = first
-    listing = TestClient(app).get("/tasks")
+    listing = TestClient(app).get("/tasks", headers={"X-Instance": "second"})
     assert listing.status_code == 200
     assert len(listing.json()) == 1000
