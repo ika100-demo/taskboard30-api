@@ -2,7 +2,7 @@
 
 import threading
 import uuid
-from typing import Final
+from typing import Final, Protocol
 
 from .models import Task, TaskCreate
 
@@ -11,6 +11,18 @@ TASK_LIMIT: Final = 1000
 
 class TaskLimitReachedError(Exception):
     """Raised when the store already holds the maximum number of tasks."""
+
+
+class StorageUnavailableError(Exception):
+    """Raised when the database is unreachable or too slow."""
+
+
+class TaskStorage(Protocol):
+    """What the router needs from a task store."""
+
+    def add(self, data: TaskCreate) -> Task: ...
+
+    def list(self) -> list[Task]: ...
 
 
 class TaskStore:
