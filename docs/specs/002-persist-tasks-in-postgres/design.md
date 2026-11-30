@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 ```
 
-Env: `DATABASE_URL` (libpq URI, e.g. `postgresql://user:pass@host:5432/db`), required in deployed environments; unset means every `/tasks` request answers `503`. Documented in `docs/env-vars.md` (t3). Timeouts are fixed by the spec, not configurable.
+Env: `DATABASE_URL` (libpq URI, e.g. `postgresql://host:5432/db`), required in deployed environments; unset means every `/tasks` request answers `503`. Documented in `docs/env-vars.md` (t3). Timeouts are fixed by the spec, not configurable.
 
 ## Testing hooks
 
