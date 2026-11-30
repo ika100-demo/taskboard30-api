@@ -1,7 +1,7 @@
 ---
 spec_id: 001-create-and-list-in-memory-tasks-with
 title: Create and list in-memory tasks with optional due date
-status: building
+status: done
 priority: P1
 shape: service-python
 ---
@@ -62,3 +62,4 @@ As a taskboard user, I want to list all tasks, so that I can see everything reco
 - 2026-11-30 amended: open question on authentication answered (no authentication, every environment); recorded as A9 and in Non-goals
 - 2026-11-30 approved
 - 2026-11-30 building
+- 2026-11-30 done
